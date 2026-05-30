@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-title"><div><h1>Products & Inventory</h1><p>Manage pricing, categories, stock, purchase entries, and alerts.</p></div></div>
+<div class="grid-2">
+  <section class="panel">
+    <h2>Product Form</h2>
+    <form method="post" class="needs-validation" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="id" id="productId">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Name</label><input class="form-control" name="name" id="productName" required></div>
+        <div class="col-md-6"><label class="form-label">Category</label><input class="form-control" name="category" id="productCategory" list="categoryList" required><datalist id="categoryList"><option>General</option><option>Grocery</option><option>Electronics</option><option>Services</option></datalist></div>
+        <div class="col-md-6"><label class="form-label">Barcode</label><input class="form-control" name="barcode" id="productBarcode" placeholder="Scan or type barcode"></div>
+        <div class="col-md-3"><label class="form-label">Price</label><input class="form-control" type="number" step="0.01" name="price" id="productPrice" required></div>
+        <div class="col-md-3"><label class="form-label">GST %</label><input class="form-control" type="number" step="0.01" name="tax_rate" id="productTax" value="18"></div>
+        <div class="col-md-6"><label class="form-label">Stock Quantity</label><input class="form-control" type="number" name="stock" id="productStock" value="0"></div>
+        <div class="col-md-6"><label class="form-label">Low Stock Alert</label><input class="form-control" type="number" name="low_stock_threshold" id="productThreshold" value="5"></div>
+      </div>
+      <button class="btn btn-primary mt-3">Save Product</button>
+    </form>
+  </section>
+  <section class="panel">
+    <form class="searchbar mb-3"><input class="form-control" name="q" placeholder="Search products" value="{{ search }}"><button class="btn btn-outline-primary">Search</button></form>
+    <div class="table-responsive data-table">
+      <table class="table align-middle">
+        <thead><tr><th>Name</th><th>Category</th><th>Stock</th><th>Price</th><th></th></tr></thead>
+        <tbody>
+        {% for p in products %}
+        <tr class="{{ 'table-warning' if p.stock <= p.low_stock_threshold else '' }}">
+          <td>{{ p.name }}</td><td>{{ p.category }}</td><td>{{ p.stock }}</td><td>Rs. {{ "%.2f"|format(p.price) }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-secondary edit-product" data-id="{{ p.id }}" data-name="{{ p.name }}" data-category="{{ p.category }}" data-barcode="{{ p.barcode }}" data-price="{{ p.price }}" data-tax="{{ p.tax_rate }}" data-stock="{{ p.stock }}" data-threshold="{{ p.low_stock_threshold }}"><i class="bi bi-pencil"></i></button>
+            <form method="post" action="{{ url_for('delete_product', product_id=p.id) }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-danger confirm-delete"><i class="bi bi-trash"></i></button></form>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<section class="panel mt-4"><h2>Inventory History</h2>
+  <table class="table"><thead><tr><th>Product</th><th>Change</th><th>Reason</th><th>Reference</th><th>Date</th></tr></thead><tbody>
+  {% for i in inventory %}<tr><td>{{ i.product_name }}</td><td>{{ i.change_qty }}</td><td>{{ i.reason }}</td><td>{{ i.reference }}</td><td>{{ i.created_at }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endblock %}

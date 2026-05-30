@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Create Account</h1>
+  <form method="post" class="needs-validation" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="form-label">Name</label>
+    <input class="form-control" name="name" required>
+    <label class="form-label mt-3">Email</label>
+    <input class="form-control" type="email" name="email" required>
+    <label class="form-label mt-3">Role</label>
+    <select class="form-select" name="role">
+      <option>Employee</option>
+      <option>Admin</option>
+    </select>
+    <label class="form-label mt-3">Password</label>
+    <input class="form-control" type="password" name="password" minlength="6" required>
+    <button class="btn btn-primary w-100 mt-4">Register</button>
+  </form>
+  <div class="auth-links"><a href="{{ url_for('login') }}">Back to login</a></div>
+</div>
+{% endblock %}

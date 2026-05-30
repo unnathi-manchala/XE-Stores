@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}New Bill{% endblock %}
+{% block content %}
+<div class="page-title"><div><h1>Create Bill</h1><p>Auto bill number, multi-product billing, GST, discount, payment, and invoice export.</p></div><strong>{{ bill_number }}</strong></div>
+<form method="post" id="billingForm" class="panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="row g-3">
+    <div class="col-md-4"><label class="form-label">Discount %</label><input class="form-control" type="number" step="0.01" min="0" max="100" name="discount" id="discount" value="0"></div>
+    <div class="col-md-3"><label class="form-label">Next Step</label><div class="form-control muted-control">Payment confirmation</div></div>
+  </div>
+  <div class="product-picker mt-4">
+    <div>
+      <label class="form-label">Search Product</label>
+      <input class="form-control" id="productSearch" placeholder="Type product name, category, or barcode">
+    </div>
+    <div>
+      <label class="form-label">Select Product</label>
+      <select class="form-select" id="productCatalog">
+        <option value="">Choose product to add</option>
+        {% for p in products %}
+        <option value="{{ p.id }}" data-price="{{ p.price }}" data-tax="{{ p.tax_rate }}" data-stock="{{ p.stock }}" data-search="{{ p.name }} {{ p.category }} {{ p.barcode }}">{{ p.name }} - {{ p.category }} | Rs. {{ "%.2f"|format(p.price) }} | Stock {{ p.stock }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="button" class="btn btn-outline-primary" id="addSelectedProduct"><i class="bi bi-plus-circle"></i> Add</button>
+  </div>
+  <div class="table-responsive mt-4">
+    <table class="table align-middle" id="billItems">
+      <thead><tr><th>Product</th><th width="120">Qty</th><th>Unit</th><th>GST</th><th>Total</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="empty-bill" id="emptyBill">Search and add products to begin the bill.</div>
+  <div class="totals">
+    <div><span>Subtotal</span><strong id="subtotal">Rs. 0.00</strong></div>
+    <div><span>GST/Tax</span><strong id="taxTotal">Rs. 0.00</strong></div>
+    <div><span>Discount Amount</span><strong id="discountAmount">Rs. 0.00</strong></div>
+    <div><span>Grand Total</span><strong id="grandTotal">Rs. 0.00</strong></div>
+  </div>
+  <button class="btn btn-primary btn-lg mt-3"><i class="bi bi-credit-card-2-front"></i> Proceed to Payment</button>
+</form>
+{% endblock %}

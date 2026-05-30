@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ bill.bill_number }}{% endblock %}
+{% block content %}
+<section class="invoice">
+  <div class="invoice-head">
+    <div class="logo-box">XE</div>
+    <div>
+      <h1>{{ company.name }}</h1>
+      <p>{{ company.address }}<br>{{ company.phone }} | {{ company.email }}<br>GSTIN: {{ company.gstin }}</p>
+    </div>
+    <div class="text-end">
+      <h2>Invoice</h2>
+      <strong>{{ bill.bill_number }}</strong>
+      <p>{{ bill.created_at }}</p>
+      <span class="badge text-bg-success">{{ bill.payment_status }}</span>
+    </div>
+  </div>
+  <div class="invoice-meta">
+    <div><strong>Sold By</strong><br>{{ company.name }}<br>{{ company.address }}<br>{{ company.phone }}<br>{{ company.gstin }}</div>
+    <div><strong>Cashier</strong><br>{{ bill.cashier or "System" }}<br><strong>Payment</strong><br>{{ bill.payment_method }}<br>{% if bill.payment_reference %}<strong>Reference</strong><br>{{ bill.payment_reference }}{% endif %}</div>
+  </div>
+  <table class="table invoice-table">
+    <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>GST %</th><th>Total</th></tr></thead>
+    <tbody>
+    {% for item in items %}<tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>Rs. {{ "%.2f"|format(item.unit_price) }}</td><td>{{ item.tax_rate }}</td><td>Rs. {{ "%.2f"|format(item.line_total) }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <div class="invoice-bottom">
+    <img src="{{ url_for('qr_api', bill_id=bill.id) }}" alt="QR payment code">
+    <div class="summary">
+      <div><span>Subtotal</span><strong>Rs. {{ "%.2f"|format(bill.subtotal) }}</strong></div>
+      <div><span>Tax</span><strong>Rs. {{ "%.2f"|format(bill.tax_total) }}</strong></div>
+      <div><span>Discount</span><strong>Rs. {{ "%.2f"|format(bill.discount) }}</strong></div>
+      <div class="grand"><span>Grand Total</span><strong>Rs. {{ "%.2f"|format(bill.grand_total) }}</strong></div>
+    </div>
+  </div>
+</section>
+<div class="d-flex gap-2 mt-3 no-print">
+  <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+  <a class="btn btn-outline-primary" href="{{ url_for('invoice_pdf', bill_id=bill.id) }}"><i class="bi bi-filetype-pdf"></i> Download PDF</a>
+  <form method="post" action="{{ url_for('email_invoice', bill_id=bill.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline-secondary"><i class="bi bi-envelope"></i> Email Invoice</button></form>
+</div>
+{% endblock %}

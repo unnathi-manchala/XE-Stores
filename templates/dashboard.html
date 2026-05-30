@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div><h1>Dashboard</h1><p>Sales, revenue, inventory, and recent billing activity.</p></div>
+  <div class="quick-actions">
+    <a class="btn btn-primary" href="{{ url_for('billing') }}"><i class="bi bi-plus-circle"></i> New Bill</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('products') }}"><i class="bi bi-box"></i> Stock</a>
+  </div>
+</div>
+<div class="stats-grid">
+  <div class="metric"><span>Total Bills</span><strong>{{ stats.bill_count }}</strong></div>
+  <div class="metric"><span>Today's Sales</span><strong>Rs. {{ "%.2f"|format(stats.today_sales) }}</strong></div>
+  <div class="metric"><span>Monthly Revenue</span><strong>Rs. {{ "%.2f"|format(stats.monthly_revenue) }}</strong></div>
+  <div class="metric warning"><span>Low Stock</span><strong>{{ stats.low_stock }}</strong></div>
+</div>
+<div class="grid-2 mt-4">
+  <section class="panel">
+    <h2>Sales Analytics</h2>
+    <canvas id="salesChart" data-labels='{{ chart_rows|map(attribute="d")|list|tojson }}' data-values='{{ chart_rows|map(attribute="total")|list|tojson }}'></canvas>
+  </section>
+  <section class="panel">
+    <h2>Recent Transactions</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Bill</th><th>Date</th><th>Payment</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for bill in recent %}
+        <tr>
+          <td><a href="{{ url_for('invoice', bill_id=bill.id) }}">{{ bill.bill_number }}</a></td>
+          <td>{{ bill.created_at }}</td>
+          <td>{{ bill.payment_method }}</td>
+          <td>Rs. {{ "%.2f"|format(bill.grand_total) }}</td>
+        </tr>
+        {% else %}<tr><td colspan="4" class="text-muted">No transactions yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

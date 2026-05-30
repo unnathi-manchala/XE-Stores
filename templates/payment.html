@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Payment {{ bill.bill_number }}{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>Confirm Payment</h1>
+    <p>Collect payment for {{ bill.bill_number }} before generating the final invoice.</p>
+  </div>
+  <strong class="payment-total">Rs. {{ "%.2f"|format(bill.grand_total) }}</strong>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Payment Method</h2>
+    <form method="post" id="paymentForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="payment-options">
+        <label><input type="radio" name="payment_method" value="Cash" checked> <span><i class="bi bi-cash-stack"></i> Cash</span></label>
+        <label><input type="radio" name="payment_method" value="UPI"> <span><i class="bi bi-qr-code"></i> UPI QR</span></label>
+        <label><input type="radio" name="payment_method" value="Card"> <span><i class="bi bi-credit-card"></i> Card</span></label>
+      </div>
+      <div class="mt-3">
+        <label class="form-label">Transaction Reference</label>
+        <input class="form-control" name="payment_reference" id="paymentReference" placeholder="Required for UPI/Card">
+      </div>
+      <button class="btn btn-primary btn-lg mt-4"><i class="bi bi-check2-circle"></i> Confirm Payment & Create Invoice</button>
+    </form>
+  </section>
+
+  <section class="panel payment-qr-panel">
+    <h2>Professional Payment QR</h2>
+    <div class="qr-card">
+      <img src="{{ url_for('qr_api', bill_id=bill.id) }}" alt="UPI payment QR code">
+      <div>
+        <strong>{{ company.name }}</strong>
+        <p class="mb-1">Invoice: {{ bill.bill_number }}</p>
+        <p class="mb-1">Amount: Rs. {{ "%.2f"|format(bill.grand_total) }}</p>
+        <p class="text-muted mb-0">Scan with any UPI app and enter the transaction reference before confirming.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel mt-4">
+  <h2>Bill Summary</h2>
+  <table class="table align-middle">
+    <thead><tr><th>Product</th><th>Qty</th><th>Unit</th><th>GST %</th><th>Total</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>Rs. {{ "%.2f"|format(item.unit_price) }}</td><td>{{ item.tax_rate }}</td><td>Rs. {{ "%.2f"|format(item.line_total) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

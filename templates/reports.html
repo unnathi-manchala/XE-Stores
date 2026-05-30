@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div><h1>Reports</h1><p>Daily, weekly, monthly, product-wise, and revenue analysis.</p></div>
+  <div class="quick-actions"><a class="btn btn-outline-primary" href="{{ url_for('export_reports', fmt='excel') }}">Excel</a><a class="btn btn-outline-primary" href="{{ url_for('export_reports', fmt='csv') }}">CSV</a></div>
+</div>
+<section class="panel">
+  <form class="row g-3">
+    <div class="col-md-3"><label class="form-label">Start</label><input class="form-control" type="date" name="start" value="{{ start }}"></div>
+    <div class="col-md-3"><label class="form-label">End</label><input class="form-control" type="date" name="end" value="{{ end }}"></div>
+    <div class="col-md-3"><label class="form-label">Payment</label><select class="form-select" name="method"><option value="">All</option>{% for m in ['Cash','UPI','Card'] %}<option {{ 'selected' if method==m else '' }}>{{ m }}</option>{% endfor %}</select></div>
+    <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary w-100">Filter</button></div>
+  </form>
+</section>
+<div class="grid-2 mt-4">
+  <section class="panel"><h2>Sales</h2><table class="table"><thead><tr><th>Bill</th><th>Date</th><th>Payment</th><th>Total</th></tr></thead><tbody>{% for s in sales %}<tr><td><a href="{{ url_for('invoice', bill_id=s.id) }}">{{ s.bill_number }}</a></td><td>{{ s.created_at }}</td><td>{{ s.payment_method }}</td><td>Rs. {{ "%.2f"|format(s.grand_total) }}</td></tr>{% endfor %}</tbody></table></section>
+  <section class="panel"><h2>Revenue Analysis</h2><canvas id="productChart" data-labels='{{ by_product|map(attribute="product_name")|list|tojson }}' data-values='{{ by_product|map(attribute="revenue")|list|tojson }}'></canvas></section>
+</div>
+<div class="mt-4">
+  <section class="panel"><h2>Product-wise Report</h2><table class="table"><thead><tr><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>{% for p in by_product %}<tr><td>{{ p.product_name }}</td><td>{{ p.qty }}</td><td>Rs. {{ "%.2f"|format(p.revenue) }}</td></tr>{% endfor %}</tbody></table></section>
+</div>
+<section class="panel mt-4">
+  <h2>Backup & Restore</h2>
+  <div class="d-flex gap-2 flex-wrap">
+    <form method="post" action="{{ url_for('backup_database') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline-secondary"><i class="bi bi-download"></i> Backup Database</button></form>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('restore_database') }}" class="d-flex gap-2"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input class="form-control" type="file" name="database" accept=".db"><button class="btn btn-outline-danger">Restore</button></form>
+  </div>
+</section>
+{% endblock %}

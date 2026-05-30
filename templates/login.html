@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>{{ "Reset Password" if reset else "Forgot Password" if forgot else "Welcome Back" }}</h1>
+  {% if reset %}
+  <form method="post" class="needs-validation" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="form-label">New password</label>
+    <input class="form-control" type="password" name="password" minlength="6" required>
+    <button class="btn btn-primary w-100 mt-3">Update Password</button>
+  </form>
+  {% elif forgot %}
+  <form method="post" class="needs-validation" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="form-label">Registered email</label>
+    <input class="form-control" type="email" name="email" required>
+    <button class="btn btn-primary w-100 mt-3">Prepare Reset Link</button>
+  </form>
+  {% if reset_token %}
+  <div class="alert alert-info mt-3">Demo reset link: <a href="{{ url_for('reset_password', token=reset_token) }}">open reset page</a></div>
+  {% endif %}
+  {% else %}
+  <form method="post" class="needs-validation" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="form-label">Email</label>
+    <input class="form-control" type="email" name="email" value="admin@example.com" required>
+    <label class="form-label mt-3">Password</label>
+    <input class="form-control" type="password" name="password" value="admin123" required>
+    <button class="btn btn-primary w-100 mt-4">Login</button>
+  </form>
+  <div class="auth-links">
+    <a href="{{ url_for('register') }}">Create account</a>
+    <a href="{{ url_for('forgot_password') }}">Forgot password?</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
